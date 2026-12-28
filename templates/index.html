@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Expense Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="top-bar">
+      <div>
+        <h1>Weekly Expense Tracker</h1>
+        <p class="subtitle" id="week-range-label">Loading week...</p>
+      </div>
+      <div class="week-controls">
+        <button id="prev-week-btn" class="btn btn-secondary">&larr; Prev</button>
+        <input type="date" id="date-picker" class="input-date" />
+        <button id="today-btn" class="btn btn-secondary">Today</button>
+        <button id="next-week-btn" class="btn btn-secondary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="cards-grid">
+      <div class="card highlight">
+        <span class="card-label">Safe Spend Today</span>
+        <strong class="card-value" id="card-safe-today">0</strong>
+        <span class="card-sub" id="card-remaining-today">Remaining today: 0</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Weekly Cash-In</span>
+        <strong class="card-value" id="card-withdrawal">0</strong>
+        <span class="card-sub" id="card-daily-target">Base target: 0 / day</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Total Spent</span>
+        <strong class="card-value" id="card-spent">0</strong>
+        <span class="card-sub" id="card-spent-split">Routine: 0 | Extra: 0</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Cash Balance</span>
+        <strong class="card-value" id="card-balance">0</strong>
+        <span class="card-sub" id="card-dedicated-savings">Dedicated savings: 0</span>
+      </div>
+      <div class="card">
+        <span class="card-label">End-of-Week Savings</span>
+        <strong class="card-value positive" id="card-eow-savings">0</strong>
+        <span class="card-sub">Withdrawal &minus; Total Spent</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Standby / Account</span>
+        <strong class="card-value" id="card-standby">0</strong>
+        <span class="card-sub">Separate emergency pool</span>
+      </div>
+    </section>
+
+    <!-- Week Settings Bar -->
+    <section class="panel settings-bar">
+      <div class="settings-group">
+        <label for="input-withdrawal">Sunday Withdrawal (LKR)</label>
+        <input type="number" id="input-withdrawal" step="100" />
+      </div>
+      <div class="settings-group">
+        <label for="input-days-out">Days Out (1–7)</label>
+        <input type="number" id="input-days-out" min="1" max="7" />
+      </div>
+      <button id="save-week-btn" class="btn btn-primary">Update Week</button>
+      <button id="clear-all-btn" class="btn btn-danger" style="margin-left: auto; border: 1px solid #ef4444;">
+        Clear All Data
+      </button>
+    </section>
+
+    <!-- Weekly Routine Sheet -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Weekly Sheet (Monday &ndash; Sunday)</h2>
+        <span class="hint">Edit any cell and press Enter or click outside to auto-save</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="expense-table">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Breakfast</th>
+              <th>Lunch</th>
+              <th>Dinner</th>
+              <th>Transport</th>
+              <th>Savings</th>
+              <th>Routine</th>
+              <th>Extra</th>
+              <th>Total Spent</th>
+              <th>Daily Saving</th>
+            </tr>
+          </thead>
+          <tbody id="weekly-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Two-Column Section: Extra Expenses & Standby -->
+    <section class="two-col">
+      <!-- Extra Expenses -->
+      <div class="panel">
+        <h2>Extra Expenses (Non-Routine)</h2>
+        <form id="extra-form" class="inline-form">
+          <input type="date" id="extra-date" required />
+          <input type="text" id="extra-desc" placeholder="Item (e.g., Haircut, Medicine)" required />
+          <input type="number" id="extra-amount" placeholder="Amount" step="1" min="1" required />
+          <select id="extra-source">
+            <option value="weekly">From Weekly Cash</option>
+            <option value="standby">From Standby</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+        <ul id="extra-list" class="item-list"></ul>
+      </div>
+
+      <!-- Standby / Account Pool -->
+      <div class="panel">
+        <h2>Standby / Account Transactions</h2>
+        <form id="standby-form" class="inline-form">
+          <input type="date" id="standby-date" required />
+          <input type="text" id="standby-desc" placeholder="Note (e.g., Bank deposit)" required />
+          <input type="number" id="standby-amount" placeholder="+ Top-up / - Spend" step="1" required />
+          <button type="submit" class="btn btn-primary">Record</button>
+        </form>
+        <ul id="standby-list" class="item-list"></ul>
+      </div>
+    </section>
+
+    <!-- Monthly Summary & Chart -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Monthly Summary</h2>
+        <input type="month" id="month-picker" class="input-date" />
+      </div>
+      <div class="month-layout">
+        <div>
+          <div class="month-stats" id="month-stats"></div>
+          <div class="table-wrapper">
+            <table class="expense-table">
+              <thead>
+                <tr>
+                  <th>Week</th>
+                  <th>Withdrawal</th>
+                  <th>Routine</th>
+                  <th>Extra</th>
+                  <th>Spent</th>
+                  <th>Saved</th>
+                </tr>
+              </thead>
+              <tbody id="month-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="month-chart"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Saved!</div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
