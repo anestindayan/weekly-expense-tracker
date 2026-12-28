@@ -228,7 +228,7 @@ async function loadMonth(monthStr) {
       datasets: [
         {
           data: [t.routine, t.extra_weekly, Math.max(0, t.total_saved)],
-          backgroundColor: ["#3b82f6", "#f59e0b", "#22c55e"],
+          backgroundColor: ["#fafafa", "#71717a", "#3f3f46"],
           borderWidth: 0,
         },
       ],
