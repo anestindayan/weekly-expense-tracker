@@ -1,4 +1,5 @@
-from flask import Flask, jsonify, render_template, request
+import os
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from database import get_connection, init_db
 from calculator import (
     get_month_summary,
@@ -10,6 +11,38 @@ from calculator import (
 
 app = Flask(__name__)
 init_db()
+
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-to-a-random-secret")
+APP_PIN = os.environ.get("APP_PIN", "1234")  # Default for local testing
+
+
+@app.before_request
+def require_pin():
+    allowed = {"login", "static"}
+    if request.endpoint in allowed or request.path == "/favicon.ico":
+        return None
+    if not session.get("authenticated"):
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Unauthorized"}), 401
+        return redirect(url_for("login"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        entered_pin = request.form.get("pin", "").strip()
+        if entered_pin == APP_PIN:
+            session["authenticated"] = True
+            return redirect(url_for("index"))
+        error = "Incorrect PIN. Try again."
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 @app.route("/")

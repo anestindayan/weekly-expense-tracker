@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unlock · Weekly Expense Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    .login-wrapper {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .login-card h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .login-card p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: -8px;
+    }
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pin-input {
+      text-align: center;
+      font-size: 1.2rem;
+      letter-spacing: 0.35em;
+      padding: 12px 16px;
+    }
+    .error-msg {
+      color: var(--negative);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <h1>Expense Tracker</h1>
+      <p>Enter your PIN to continue</p>
+
+      <form method="POST" class="login-form">
+        <input
+          type="password"
+          name="pin"
+          class="pin-input"
+          inputmode="numeric"
+          placeholder="••••"
+          autocomplete="off"
+          required
+          autofocus
+        />
+        {% if error %}
+          <div class="error-msg">{{ error }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Unlock</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
